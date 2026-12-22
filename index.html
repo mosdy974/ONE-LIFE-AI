@@ -2,130 +2,72 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
-<title>ONE LIFE AI - Votre assistant intelligent</title>
+<meta name="theme-color" content="#030308">
+<meta name="apple-mobile-web-app-title" content="ONE LIFE AI">
+<title>ONE LIFE AI</title>
 <style>
-:root{--bg:#f5f6fa;--card:#fff;--txt:#141827;--mut:#5d6479;--acc:#4338ca;color-scheme:light}
-@media(prefers-color-scheme:dark){:root{--bg:#0f1120;--card:#1a1d31;--txt:#eef0fa;--mut:#a5abc4;--acc:#8b83ff;color-scheme:dark}}
-*{box-sizing:border-box}
-body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--txt);padding:16px 16px 90px}
-h1{font-size:1.4rem;margin:0 0 16px}
-.card{background:var(--card);border-radius:14px;padding:14px;margin-bottom:12px}
-input,textarea,select,button{font:inherit;width:100%;padding:12px;border-radius:10px;border:1px solid var(--mut);background:var(--card);color:var(--txt);margin-top:8px}
-button{background:var(--acc);border:0;color:#fff;font-weight:600}
-.step{display:flex;gap:10px;align-items:center;margin-top:10px}
-.step input{width:22px;height:22px;margin:0}
-small{color:var(--mut)}
-nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);padding:6px}
-nav button{background:none;color:var(--mut);font-size:.8rem;margin:0}
-nav button.on{color:var(--acc)}
-section{display:none}
-section.on{display:block}
+:root{--txt:#f4f3ff;--mut:#b3b4d4;--vio:#a855f7;--blue:#2f8bff;--line:rgba(160,150,255,.22);color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:#030308}
+body{margin:0;font-family:system-ui,-apple-system,Roboto,sans-serif;color:var(--txt);line-height:1.55;min-height:100vh;
+padding:calc(18px + env(safe-area-inset-top)) 18px calc(108px + env(safe-area-inset-bottom))}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(60% 40% at 10% 0,rgba(168,85,247,.28),transparent),radial-gradient(60% 45% at 100% 45%,rgba(47,139,255,.2),transparent)}
+main{max-width:520px;margin:auto}
+header{text-align:center}
+h1{margin:0;font-size:clamp(2rem,10vw,2.8rem);font-weight:800;letter-spacing:.04em;background:linear-gradient(100deg,#fff,#c58bff 45%,#4ea1ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sign{margin:2px 0 0;font-size:.72rem;letter-spacing:.24em;color:var(--mut)}
+.orb{position:relative;width:170px;height:170px;margin:26px auto}
+.orb i{position:absolute;inset:0;border-radius:50%}
+.orb i:nth-child(1){inset:38px;background:radial-gradient(circle at 32% 28%,#fff,#b36bff 25%,#3b4dff 62%,#10083a);box-shadow:0 0 45px #7c3aed,0 0 90px rgba(47,139,255,.55);animation:pulse 4s ease-in-out infinite}
+.orb i:nth-child(2){border:1.5px solid transparent;border-top-color:var(--vio);border-bottom-color:var(--blue);animation:spin 9s linear infinite}
+.orb i:nth-child(3){inset:18px;border:1px solid transparent;border-left-color:#7dd3fc;border-right-color:#c084fc;animation:spin 6s linear infinite reverse}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{50%{transform:scale(1.07)}}
+@keyframes in{from{opacity:0;transform:translateY(10px)}}
+section{display:none}section.on{display:block;animation:in .35s ease}
+.card{background:linear-gradient(145deg,rgba(255,255,255,.09),rgba(255,255,255,.025));border:1px solid var(--line);border-radius:22px;padding:20px;margin-top:16px;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:0 12px 40px rgba(60,30,160,.28)}
+h2{margin:12px 0 4px;font-size:1.25rem}p{margin:8px 0;color:var(--mut)}
+svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+svg.big{width:38px;height:38px;color:#b98cff;vertical-align:middle;filter:drop-shadow(0 0 8px #7c3aed)}
+.tag{float:right;font-size:.78rem;border:1px solid var(--line);border-radius:99px;padding:4px 10px;color:#cbd5ff}
+button{font:inherit;cursor:pointer;border:0;color:#fff;transition:transform .15s,background .25s}
+button:active{transform:scale(.96)}
+button:focus-visible{outline:2px solid #7dd3fc;outline-offset:2px}
+.cta{width:100%;margin-top:12px;padding:14px;border-radius:14px;font-weight:700;background:linear-gradient(100deg,#7c3aed,#1d6ff2);box-shadow:0 0 24px rgba(124,58,237,.5)}
+nav{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));max-width:520px;margin:auto;display:flex;gap:4px;padding:7px;border-radius:24px;border:1px solid var(--line);background:rgba(14,12,32,.82);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+nav button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px;border-radius:18px;background:none;color:var(--mut);font-size:.75rem}
+nav button.on{color:#fff;background:linear-gradient(135deg,rgba(124,58,237,.85),rgba(29,111,242,.8));box-shadow:0 0 18px rgba(124,58,237,.6)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<h1>ONE LIFE AI</h1>
+<main>
+<header><h1>ONE LIFE AI</h1><p class="sign">THE FUTURE IN YOUR HANDS</p></header>
 
-<section id="dossiers" class="on">
-  <div class="card">
-    <b>Nouveau dossier</b>
-    <input id="titre" placeholder="Titre du problème" maxlength="100">
-    <input id="pays" placeholder="Pays" maxlength="60">
-    <textarea id="desc" rows="3" placeholder="Décrivez la situation" maxlength="2000"></textarea>
-    <button id="creer">Créer le dossier</button>
-  </div>
-  <div id="liste"></div>
+<section id="assistant" class="on">
+<div class="orb" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="card"><svg class="big" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg><span class="tag">Bientôt disponible</span><h2>Assistant écrit et vocal</h2><p>Posez bientôt vos questions du quotidien, par écrit ou à la voix.</p></div>
 </section>
-
-<section id="assistant"><div class="card"><b>Assistant écrit et vocal</b><p>Pas encore actif. Prévu à l’étape 2.</p></div></section>
-<section id="analyse"><div class="card"><b>Courriers, photos, PDF</b><p>Pas encore actif. Prévu à l’étape 3.</p></div></section>
-<section id="solutions"><div class="card"><b>Solutions selon le pays</b><p>Pas encore actif. Prévu à l’étape 4.</p></div></section>
+<section id="analyse"><div class="card"><svg class="big" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 13h6M9 17h6"/></svg><span class="tag">Bientôt disponible</span><h2>Analyse de documents</h2><p>Courriers, photos et PDF expliqués simplement.</p></div></section>
+<section id="solutions"><div class="card"><svg class="big" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg><span class="tag">Bientôt disponible</span><h2>Solutions selon le pays</h2><p>Des démarches adaptées à l’endroit où vous vivez.</p></div></section>
 <section id="reglages">
-  <div class="card">
+  <div class="card"><svg class="big" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><br><br>
     <b>Vos données</b>
     <p><small>Les dossiers restent dans le navigateur de ce téléphone, sans chiffrement. Ils peuvent être effacés si vous videz les données du navigateur.</small></p>
-    <button id="export">Sauvegarder mes dossiers</button>
+    <button id="export" class="cta" type="button">Sauvegarder mes dossiers</button>
   </div>
 </section>
+</main>
 
-<nav>
-  <button data-s="dossiers" class="on">Dossiers</button>
-  <button data-s="assistant">Assistant</button>
-  <button data-s="analyse">Analyse</button>
-  <button data-s="solutions">Solutions</button>
-  <button data-s="reglages">Réglages</button>
-</nav>
+<nav aria-label="Navigation principale"><button type="button" data-s="assistant" class="on"><svg class="" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg><span>Assistant</span></button><button type="button" data-s="analyse"><svg class="" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 13h6M9 17h6"/></svg><span>Analyse</span></button><button type="button" data-s="solutions"><svg class="" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg><span>Solutions</span></button><button type="button" data-s="reglages"><svg class="" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><span>Réglages</span></button></nav>
 
 <script>
 const CLE = "onelife_dossiers";
 const $ = id => document.getElementById(id);
 let dossiers = [];
 try { dossiers = JSON.parse(localStorage.getItem(CLE)) || []; } catch (e) {}
-
-function sauver() {
-  try { localStorage.setItem(CLE, JSON.stringify(dossiers)); }
-  catch (e) { alert("Impossible d’enregistrer sur ce téléphone."); }
-}
-
-function creerElement(type, texte, parent) {
-  const el = document.createElement(type);
-  if (texte) el.textContent = texte;
-  if (parent) parent.appendChild(el);
-  return el;
-}
-
-function afficher() {
-  const liste = $("liste");
-  liste.textContent = "";
-  dossiers.forEach((d, i) => {
-    const c = creerElement("div", "", liste);
-    c.className = "card";
-    creerElement("b", d.titre, c);
-    creerElement("br", "", c);
-    creerElement("small", (d.pays || "Pays non précisé") + " · créé le " + d.date, c);
-    creerElement("p", d.desc, c);
-
-    const statut = creerElement("select", "", c);
-    ["Ouvert", "En cours", "Résolu"].forEach(s => creerElement("option", s, statut));
-    statut.value = d.statut;
-    statut.onchange = () => { d.statut = statut.value; sauver(); };
-
-    d.etapes.forEach(e => {
-      const ligne = creerElement("label", "", c);
-      ligne.className = "step";
-      const coche = creerElement("input", "", ligne);
-      coche.type = "checkbox";
-      coche.checked = e.fait;
-      coche.onchange = () => { e.fait = coche.checked; sauver(); };
-      creerElement("span", e.texte, ligne);
-    });
-
-    const champ = creerElement("input", "", c);
-    champ.placeholder = "Nouvelle étape (ex. appeler la mairie)";
-    creerElement("button", "Ajouter l’étape", c).onclick = () => {
-      if (!champ.value.trim()) return;
-      d.etapes.push({ texte: champ.value.trim(), fait: false });
-      sauver(); afficher();
-    };
-    creerElement("button", "Supprimer le dossier", c).onclick = () => {
-      if (confirm("Supprimer définitivement ce dossier ?")) {
-        dossiers.splice(i, 1); sauver(); afficher();
-      }
-    };
-  });
-}
-
-$("creer").onclick = () => {
-  const titre = $("titre").value.trim();
-  if (!titre) { alert("Ajoutez un titre."); return; }
-  dossiers.unshift({
-    titre, pays: $("pays").value.trim(), desc: $("desc").value.trim(),
-    date: new Date().toLocaleDateString("fr-FR"), statut: "Ouvert", etapes: []
-  });
-  sauver(); afficher();
-  $("titre").value = $("pays").value = $("desc").value = "";
-};
 
 $("export").onclick = () => {
   const lien = document.createElement("a");
@@ -140,7 +82,6 @@ document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
   $(b.dataset.s).classList.add("on");
 });
 
-afficher();
 </script>
 </body>
 </html>
