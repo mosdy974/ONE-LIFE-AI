@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>ONE LIFE AI</title>
+<style>
+:root{--bg:#f5f6fa;--card:#fff;--txt:#141827;--mut:#5d6479;--acc:#4338ca;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1120;--card:#1a1d31;--txt:#eef0fa;--mut:#a5abc4;--acc:#8b83ff;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--txt);padding:16px 16px 90px}
+h1{font-size:1.4rem;margin:0 0 16px}
+.card{background:var(--card);border-radius:14px;padding:14px;margin-bottom:12px}
+input,textarea,select,button{font:inherit;width:100%;padding:12px;border-radius:10px;border:1px solid var(--mut);background:var(--card);color:var(--txt);margin-top:8px}
+button{background:var(--acc);border:0;color:#fff;font-weight:600}
+.step{display:flex;gap:10px;align-items:center;margin-top:10px}
+.step input{width:22px;height:22px;margin:0}
+small{color:var(--mut)}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);padding:6px}
+nav button{background:none;color:var(--mut);font-size:.8rem;margin:0}
+nav button.on{color:var(--acc)}
+section{display:none}
+section.on{display:block}
+</style>
+</head>
+<body>
+<h1>ONE LIFE AI</h1>
+
+<section id="dossiers" class="on">
+  <div class="card">
+    <b>Nouveau dossier</b>
+    <input id="titre" placeholder="Titre du problème" maxlength="100">
+    <input id="pays" placeholder="Pays" maxlength="60">
+    <textarea id="desc" rows="3" placeholder="Décrivez la situation" maxlength="2000"></textarea>
+    <button id="creer">Créer le dossier</button>
+  </div>
+  <div id="liste"></div>
+</section>
+
+<section id="assistant"><div class="card"><b>Assistant écrit et vocal</b><p>Pas encore actif. Prévu à l’étape 2.</p></div></section>
+<section id="analyse"><div class="card"><b>Courriers, photos, PDF</b><p>Pas encore actif. Prévu à l’étape 3.</p></div></section>
+<section id="solutions"><div class="card"><b>Solutions selon le pays</b><p>Pas encore actif. Prévu à l’étape 4.</p></div></section>
+<section id="reglages">
+  <div class="card">
+    <b>Vos données</b>
+    <p><small>Les dossiers restent dans le navigateur de ce téléphone, sans chiffrement. Ils peuvent être effacés si vous videz les données du navigateur.</small></p>
+    <button id="export">Sauvegarder mes dossiers</button>
+  </div>
+</section>
+
+<nav>
+  <button data-s="dossiers" class="on">Dossiers</button>
+  <button data-s="assistant">Assistant</button>
+  <button data-s="analyse">Analyse</button>
+  <button data-s="solutions">Solutions</button>
+  <button data-s="reglages">Réglages</button>
+</nav>
+
+<script>
+const CLE = "onelife_dossiers";
+const $ = id => document.getElementById(id);
+let dossiers = [];
+try { dossiers = JSON.parse(localStorage.getItem(CLE)) || []; } catch (e) {}
+
+function sauver() {
+  try { localStorage.setItem(CLE, JSON.stringify(dossiers)); }
+  catch (e) { alert("Impossible d’enregistrer sur ce téléphone."); }
+}
+
+function creerElement(type, texte, parent) {
+  const el = document.createElement(type);
+  if (texte) el.textContent = texte;
+  if (parent) parent.appendChild(el);
+  return el;
+}
+
+function afficher() {
+  const liste = $("liste");
+  liste.textContent = "";
+  dossiers.forEach((d, i) => {
+    const c = creerElement("div", "", liste);
+    c.className = "card";
+    creerElement("b", d.titre, c);
+    creerElement("br", "", c);
+    creerElement("small", (d.pays || "Pays non précisé") + " · créé le " + d.date, c);
+    creerElement("p", d.desc, c);
+
+    const statut = creerElement("select", "", c);
+    ["Ouvert", "En cours", "Résolu"].forEach(s => creerElement("option", s, statut));
+    statut.value = d.statut;
+    statut.onchange = () => { d.statut = statut.value; sauver(); };
+
+    d.etapes.forEach(e => {
+      const ligne = creerElement("label", "", c);
+      ligne.className = "step";
+      const coche = creerElement("input", "", ligne);
+      coche.type = "checkbox";
+      coche.checked = e.fait;
+      coche.onchange = () => { e.fait = coche.checked; sauver(); };
+      creerElement("span", e.texte, ligne);
+    });
+
+    const champ = creerElement("input", "", c);
+    champ.placeholder = "Nouvelle étape (ex. appeler la mairie)";
+    creerElement("button", "Ajouter l’étape", c).onclick = () => {
+      if (!champ.value.trim()) return;
+      d.etapes.push({ texte: champ.value.trim(), fait: false });
+      sauver(); afficher();
+    };
+    creerElement("button", "Supprimer le dossier", c).onclick = () => {
+      if (confirm("Supprimer définitivement ce dossier ?")) {
+        dossiers.splice(i, 1); sauver(); afficher();
+      }
+    };
+  });
+}
+
+$("creer").onclick = () => {
+  const titre = $("titre").value.trim();
+  if (!titre) { alert("Ajoutez un titre."); return; }
+  dossiers.unshift({
+    titre, pays: $("pays").value.trim(), desc: $("desc").value.trim(),
+    date: new Date().toLocaleDateString("fr-FR"), statut: "Ouvert", etapes: []
+  });
+  sauver(); afficher();
+  $("titre").value = $("pays").value = $("desc").value = "";
+};
+
+$("export").onclick = () => {
+  const lien = document.createElement("a");
+  lien.href = URL.createObjectURL(new Blob([JSON.stringify(dossiers, null, 2)], { type: "application/json" }));
+  lien.download = "onelife-sauvegarde.json";
+  lien.click();
+};
+
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("section, nav button").forEach(x => x.classList.remove("on"));
+  b.classList.add("on");
+  $(b.dataset.s).classList.add("on");
+});
+
+afficher();
+</script>
+</body>
+</html>
