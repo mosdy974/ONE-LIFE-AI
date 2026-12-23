@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src https://*.workers.dev">
 <meta name="theme-color" content="#030308">
 <meta name="apple-mobile-web-app-title" content="ONE LIFE AI">
 <title>ONE LIFE AI</title>
@@ -23,6 +23,7 @@ h1{margin:0;font-size:clamp(2rem,10vw,2.8rem);font-weight:800;letter-spacing:.04
 .orb i:nth-child(1){inset:38px;background:radial-gradient(circle at 32% 28%,#fff,#b36bff 25%,#3b4dff 62%,#10083a);box-shadow:0 0 45px #7c3aed,0 0 90px rgba(47,139,255,.55);animation:pulse 4s ease-in-out infinite}
 .orb i:nth-child(2){border:1.5px solid transparent;border-top-color:var(--vio);border-bottom-color:var(--blue);animation:spin 9s linear infinite}
 .orb i:nth-child(3){inset:18px;border:1px solid transparent;border-left-color:#7dd3fc;border-right-color:#c084fc;animation:spin 6s linear infinite reverse}
+.orb[hidden]{display:none}
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes pulse{50%{transform:scale(1.07)}}
 @keyframes in{from{opacity:0;transform:translateY(10px)}}
@@ -39,6 +40,20 @@ button:focus-visible{outline:2px solid #7dd3fc;outline-offset:2px}
 nav{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));max-width:520px;margin:auto;display:flex;gap:4px;padding:7px;border-radius:24px;border:1px solid var(--line);background:rgba(14,12,32,.82);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
 nav button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px;border-radius:18px;background:none;color:var(--mut);font-size:.75rem}
 nav button.on{color:#fff;background:linear-gradient(135deg,rgba(124,58,237,.85),rgba(29,111,242,.8));box-shadow:0 0 18px rgba(124,58,237,.6)}
+textarea{width:100%;margin-top:12px;padding:13px;border-radius:14px;border:1px solid var(--line);background:rgba(3,3,8,.7);color:var(--txt);font:inherit;font-size:16px;resize:vertical}
+textarea:focus{outline:2px solid var(--blue)}
+.msg{margin:10px 0;padding:11px 14px;border-radius:16px;white-space:pre-wrap;overflow-wrap:anywhere;animation:in .25s}
+.moi{margin-left:14%;background:linear-gradient(135deg,#6d28d9,#1d5fd6)}
+.ia{margin-right:8%;background:rgba(255,255,255,.07);border:1px solid var(--line)}
+.err{border-color:#f87171}
+#attente{animation:clignote 1.2s infinite}
+@keyframes clignote{50%{opacity:.35}}
+.note{font-size:.78rem}
+button:disabled{opacity:.5}
+.cta.alt{background:rgba(255,255,255,.06);border:1px solid var(--line);box-shadow:none}
+.cta.alt.ecoute{border-color:var(--vio);box-shadow:0 0 22px var(--vio)}
+.cta[hidden]{display:none}
+.lire{display:block;margin-top:8px;padding:5px 12px;border-radius:99px;background:rgba(124,58,237,.35);font-size:.8rem}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -48,7 +63,15 @@ nav button.on{color:#fff;background:linear-gradient(135deg,rgba(124,58,237,.85),
 
 <section id="assistant" class="on">
 <div class="orb" aria-hidden="true"><i></i><i></i><i></i></div>
-<div class="card"><svg class="big" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg><span class="tag">Bientôt disponible</span><h2>Assistant écrit et vocal</h2><p>Posez bientôt vos questions du quotidien, par écrit ou à la voix.</p></div>
+<div class="card">
+<h2>Posez votre question</h2>
+<div id="fil" role="log" aria-live="polite"></div>
+<p id="attente" hidden>L’IA réfléchit…</p>
+<textarea id="question" rows="3" maxlength="1500" aria-label="Votre question" placeholder="Écrivez ici"></textarea>
+<button id="micro" class="cta alt" type="button" hidden>🎤 Parler</button>
+<button id="envoyer" class="cta" type="button">Envoyer</button>
+<p class="note">Vos messages sont envoyés à Cloudflare pour obtenir la réponse. Avec le micro, votre voix peut être traitée par le service de votre navigateur. N’écrivez et ne dictez aucune donnée sensible. L’IA peut se tromper.</p>
+</div>
 </section>
 <section id="analyse"><div class="card"><svg class="big" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 13h6M9 17h6"/></svg><span class="tag">Bientôt disponible</span><h2>Analyse de documents</h2><p>Courriers, photos et PDF expliqués simplement.</p></div></section>
 <section id="solutions"><div class="card"><svg class="big" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg><span class="tag">Bientôt disponible</span><h2>Solutions selon le pays</h2><p>Des démarches adaptées à l’endroit où vous vivez.</p></div></section>
@@ -82,6 +105,93 @@ document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
   $(b.dataset.s).classList.add("on");
 });
 
+
+// Adresse du Worker d’intelligence artificielle
+const API_URL = "https://onelife-ia.vorangine.workers.dev";
+let historique = [];
+
+function bulle(texte, classe) {
+  const d = document.createElement("div");
+  d.className = "msg " + classe;
+  d.textContent = texte;
+  if (classe === "ia" && "speechSynthesis" in window) ajouterEcoute(d, texte);
+  $("fil").appendChild(d);
+  d.scrollIntoView({ block: "nearest" });
+}
+
+$("envoyer").onclick = async () => {
+  const q = $("question").value.trim();
+  if (!q) return;
+  if (!API_URL) { bulle("L’assistant n’est pas encore connecté au serveur.", "ia err"); return; }
+  document.querySelector(".orb").hidden = true;
+  bulle(q, "moi");
+  $("question").value = "";
+  $("envoyer").disabled = true;
+  $("attente").hidden = false;
+  const messages = [...historique, { role: "user", content: q }].slice(-7);
+  const stop = new AbortController();
+  const minuteur = setTimeout(() => stop.abort(), 60000);
+  try {
+    const r = await fetch(API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ messages }),
+      signal: stop.signal
+    });
+    const data = await r.json();
+    if (!r.ok || !data.reponse) throw new Error(data.erreur || "Réponse vide.");
+    historique = [...messages, { role: "assistant", content: data.reponse }];
+    bulle(data.reponse, "ia");
+  } catch (e) {
+    bulle("Pas de réponse : " + e.message, "ia err");
+    $("question").value = q;
+  } finally {
+    clearTimeout(minuteur);
+    $("attente").hidden = true;
+    $("envoyer").disabled = false;
+  }
+};
+
+// Lecture à voix haute des réponses
+function ajouterEcoute(bulleIA, texte) {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "lire";
+  b.textContent = "🔊 Écouter / arrêter";
+  b.onclick = () => {
+    if (speechSynthesis.speaking) { speechSynthesis.cancel(); return; }
+    const voix = new SpeechSynthesisUtterance(texte);
+    voix.lang = navigator.language || "fr-FR";
+    speechSynthesis.speak(voix);
+  };
+  bulleIA.appendChild(b);
+}
+
+// Dictée : le bouton n’apparaît que si le navigateur la propose
+const Reco = window.SpeechRecognition || window.webkitSpeechRecognition;
+if (Reco) {
+  const reco = new Reco();
+  let actif = false;
+  reco.lang = navigator.language || "fr-FR";
+  const fin = () => { actif = false; $("micro").classList.remove("ecoute"); $("micro").textContent = "🎤 Parler"; };
+  reco.onresult = e => {
+    $("question").value = ($("question").value + " " + e.results[0][0].transcript).trim();
+  };
+  reco.onend = fin;
+  reco.onerror = e => {
+    fin();
+    bulle("Micro indisponible (" + e.error + "). Vous pouvez écrire votre question.", "ia err");
+  };
+  $("micro").hidden = false;
+  $("micro").onclick = () => {
+    if (actif) { reco.stop(); return; }
+    if ("speechSynthesis" in window) speechSynthesis.cancel();
+    try { reco.start(); } catch (e) { return; }
+    actif = true;
+    $("micro").classList.add("ecoute");
+    $("micro").textContent = "Arrêter le micro";
+  };
+}
 </script>
 </body>
 </html>
