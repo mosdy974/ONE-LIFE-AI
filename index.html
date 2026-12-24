@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src https://*.workers.dev">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src https://onelife-ia.vorangine.workers.dev">
 <meta name="theme-color" content="#030308">
 <meta name="apple-mobile-web-app-title" content="ONE LIFE AI">
 <title>ONE LIFE AI</title>
@@ -55,6 +55,8 @@ button:disabled{opacity:.5}
 .cta[hidden]{display:none}
 .lire{display:block;margin-top:8px;padding:5px 12px;border-radius:99px;background:rgba(124,58,237,.35);font-size:.8rem}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.msg a{color:#9cc9ff}
+.src{margin-top:8px;font-size:.8rem}
 </style>
 </head>
 <body>
@@ -70,7 +72,8 @@ button:disabled{opacity:.5}
 <textarea id="question" rows="3" maxlength="1500" aria-label="Votre question" placeholder="Écrivez ici"></textarea>
 <button id="micro" class="cta alt" type="button" hidden>🎤 Parler</button>
 <button id="envoyer" class="cta" type="button">Envoyer</button>
-<p class="note">Vos messages sont envoyés à Cloudflare pour obtenir la réponse. Avec le micro, votre voix peut être traitée par le service de votre navigateur. N’écrivez et ne dictez aucune donnée sensible. L’IA peut se tromper.</p>
+<button id="nouveau" class="cta alt" type="button">Nouvelle conversation</button>
+<p class="note">Vos messages sont envoyés à Cloudflare pour obtenir la réponse, et à Tavily pour la recherche sur Internet. Avec le micro, votre voix peut être traitée par le service de votre navigateur. N’écrivez et ne dictez aucune donnée sensible. L’IA peut se tromper.</p>
 </div>
 </section>
 <section id="analyse"><div class="card"><svg class="big" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 13h6M9 17h6"/></svg><span class="tag">Bientôt disponible</span><h2>Analyse de documents</h2><p>Courriers, photos et PDF expliqués simplement.</p></div></section>
@@ -110,14 +113,38 @@ document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
 const API_URL = "https://onelife-ia.vorangine.workers.dev";
 let historique = [];
 
-function bulle(texte, classe) {
+// Affichage sûr : texte en gras et puces, sans jamais injecter de HTML
+function ecrire(d, texte) {
+  texte.replace(/^\s*\* /gm, "• ").split("**").forEach((partie, i) => {
+    d.appendChild(i % 2 ? Object.assign(document.createElement("strong"), { textContent: partie }) : document.createTextNode(partie));
+  });
+}
+
+function bulle(texte, classe, sources = []) {
   const d = document.createElement("div");
   d.className = "msg " + classe;
-  d.textContent = texte;
+  if (classe === "moi") d.textContent = texte; else ecrire(d, texte);
+  sources.forEach(x => {
+    if (!/^https:\/\//.test(x.url)) return;
+    const l = document.createElement("div");
+    l.className = "src";
+    const lien = Object.assign(document.createElement("a"), { href: x.url, target: "_blank", rel: "noopener noreferrer", textContent: x.titre });
+    l.append("[" + x.n + "] ", lien, " · " + new URL(x.url).hostname + (x.date ? " · " + x.date : ""));
+    d.appendChild(l);
+  });
   if (classe === "ia" && "speechSynthesis" in window) ajouterEcoute(d, texte);
   $("fil").appendChild(d);
   d.scrollIntoView({ block: "nearest" });
 }
+
+$("nouveau").onclick = () => {
+  if ($("envoyer").disabled) return;
+  historique = [];
+  $("fil").textContent = "";
+  $("question").value = "";
+  document.querySelector(".orb").hidden = false;
+  if ("speechSynthesis" in window) speechSynthesis.cancel();
+};
 
 $("envoyer").onclick = async () => {
   const q = $("question").value.trim();
@@ -138,12 +165,13 @@ $("envoyer").onclick = async () => {
       body: JSON.stringify({ messages }),
       signal: stop.signal
     });
-    const data = await r.json();
+    const data = await r.json().catch(() => ({ erreur: "Le serveur a renvoyé une réponse illisible." }));
     if (!r.ok || !data.reponse) throw new Error(data.erreur || "Réponse vide.");
     historique = [...messages, { role: "assistant", content: data.reponse }];
-    bulle(data.reponse, "ia");
+    bulle(data.reponse, "ia", data.sources);
   } catch (e) {
-    bulle("Pas de réponse : " + e.message, "ia err");
+    const cause = e.name === "AbortError" ? "délai dépassé." : e.name === "TypeError" ? "connexion impossible. Vérifiez votre réseau." : e.message;
+    bulle("Pas de réponse : " + cause, "ia err");
     $("question").value = q;
   } finally {
     clearTimeout(minuteur);
@@ -153,14 +181,20 @@ $("envoyer").onclick = async () => {
 };
 
 // Lecture à voix haute des réponses
+let enLecture = null;
 function ajouterEcoute(bulleIA, texte) {
   const b = document.createElement("button");
   b.type = "button";
   b.className = "lire";
   b.textContent = "🔊 Écouter / arrêter";
   b.onclick = () => {
-    if (speechSynthesis.speaking) { speechSynthesis.cancel(); return; }
-    const voix = new SpeechSynthesisUtterance(texte);
+    if (speechSynthesis.speaking) {
+      const meme = enLecture === bulleIA;
+      speechSynthesis.cancel();
+      if (meme) { enLecture = null; return; }
+    }
+    enLecture = bulleIA;
+    const voix = new SpeechSynthesisUtterance(texte.replace(/\*\*|\[\d+\]/g, ""));
     voix.lang = navigator.language || "fr-FR";
     speechSynthesis.speak(voix);
   };
